@@ -6889,6 +6889,24 @@ img, video, iframe { max-width: 100%; }
     let currentUser = initialUser || null;
     let listeners = [];
     function fire() { listeners.forEach((fn) => { try { fn(currentUser); } catch (e) {} }); }
+    // Real Firebase user objects have these methods; the mock user is a plain
+    // object, so callers doing cred.user.updateProfile(...) would otherwise
+    // throw "is not a function". Attach lightweight mock implementations.
+    function attachUserMethods(user) {
+      if (!user) return user;
+      user.updateProfile = (data) => {
+        if (data && data.displayName !== undefined) user.displayName = data.displayName;
+        if (data && data.photoURL !== undefined) user.photoURL = data.photoURL;
+        fire();
+        return Promise.resolve();
+      };
+      user.updateEmail = (email) => { user.email = email; fire(); return Promise.resolve(); };
+      user.updatePassword = () => Promise.resolve();
+      user.getIdToken = () => Promise.resolve('demo-id-token');
+      user.reload = () => Promise.resolve();
+      return user;
+    }
+    attachUserMethods(currentUser);
     return {
       get currentUser() { return currentUser; },
       onAuthStateChanged(cb) {
@@ -6897,17 +6915,17 @@ img, video, iframe { max-width: 100%; }
         return () => { listeners = listeners.filter((l) => l !== cb); };
       },
       signInAnonymously() {
-        if (!currentUser) currentUser = { uid: 'demo-anon-uid', isAnonymous: true };
+        if (!currentUser) currentUser = attachUserMethods({ uid: 'demo-anon-uid', isAnonymous: true });
         fire();
         return Promise.resolve({ user: currentUser });
       },
       signInWithEmailAndPassword(email) {
-        currentUser = initialUser;
+        currentUser = attachUserMethods(Object.assign({}, initialUser));
         fire();
         return Promise.resolve({ user: currentUser });
       },
       createUserWithEmailAndPassword(email) {
-        currentUser = Object.assign({}, initialUser, { email });
+        currentUser = attachUserMethods(Object.assign({}, initialUser, { email }));
         fire();
         return Promise.resolve({ user: currentUser });
       },
