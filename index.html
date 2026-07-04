@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tyron Jake M Arimbuyutan — Web &amp; App Developer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sora:wght@300;400;500;600;700&display=swap');
+
+  :root{
+    --bg: #0F1115;
+    --bg-raised: #171A21;
+    --bg-card: #1B1F27;
+    --line: #2A2F3A;
+    --text: #E9EAEE;
+    --text-dim: #9AA1AE;
+    --text-faint: #5C6270;
+    --accent: #6FE3C4;      /* terminal green-teal */
+    --accent-dim: #3D8F79;
+    --amber: #F2B77D;       /* warm secondary accent */
+    --mono: 'Space Mono', monospace;
+    --sans: 'Sora', sans-serif;
+    --radius: 4px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent); color:#0F1115;}
+
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+
+  .wrap{max-width:1080px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- PROJECT MODAL (coach/client chooser) ---------- */
+  .project-modal{
+    position:fixed; inset:0; z-index:400;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(9,10,13,0.72);
+    backdrop-filter:blur(4px);
+    opacity:0; visibility:hidden;
+    transition:opacity .2s ease, visibility .2s ease;
+    padding:24px;
+  }
+  .project-modal.active{ opacity:1; visibility:visible; }
+  .project-modal-frame{
+    position:relative;
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:10px;
+    max-width:460px; width:100%;
+    padding:32px;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.7);
+    transform:translateY(14px) scale(.98);
+    transition:transform .25s ease;
+  }
+  .project-modal.active .project-modal-frame{ transform:translateY(0) scale(1); }
+  .project-modal-close{
+    position:absolute; top:14px; right:14px;
+    background:none; border:none; color:var(--text-dim);
+    font-size:16px; cursor:pointer; line-height:1;
+    padding:6px; border-radius:4px;
+  }
+  .project-modal-close:hover{ color:var(--text); background:var(--bg-card); }
+  .project-modal-tag{
+    font-family:var(--mono); font-size:12px; color:var(--accent);
+    letter-spacing:.5px; margin-bottom:10px;
+  }
+  .project-modal-frame h3{
+    font-family:var(--sans); font-size:22px; font-weight:600; margin-bottom:8px;
+  }
+  .project-modal-frame > p{
+    color:var(--text-dim); font-size:14px; margin-bottom:24px;
+  }
+  .project-modal-options{
+    display:grid; grid-template-columns:1fr 1fr; gap:14px;
+  }
+  .project-modal-option{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    text-align:center;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:22px 12px;
+    transition:border-color .2s ease, transform .2s ease, background .2s ease;
+  }
+  .project-modal-option:hover{
+    border-color:var(--accent);
+    background:var(--bg);
+    transform:translateY(-3px);
+  }
+  .project-modal-option .pm-icon{ font-size:28px; }
+  .project-modal-option .pm-label{
+    font-family:var(--mono); font-size:14px; color:var(--text); font-weight:700;
+  }
+  .project-modal-option .pm-sub{
+    font-size:12px; color:var(--text-faint);
+  }
+
+  /* ---------- SCROLL PROGRESS ---------- */
+  .scroll-progress{
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background:linear-gradient(90deg, var(--accent), var(--amber));
+    z-index:300; transition:width .08s linear;
+    box-shadow:0 0 12px rgba(111,227,196,0.5);
+  }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(15,17,21,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px; max-width:1080px; margin:0 auto;
+  }
+  .logo{
+    font-family:var(--mono); font-size:15px; color:var(--text);
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent);}
+  .navlinks{display:flex; gap:28px; font-family:var(--mono); font-size:13px; color:var(--text-dim);}
+  .navlinks a{transition:color .2s; position:relative; padding-bottom:2px;}
+  .navlinks a::after{
+    content:''; position:absolute; left:0; bottom:0; height:1px; width:100%;
+    background:var(--accent); transform:scaleX(0); transform-origin:right;
+    transition:transform .3s ease;
+  }
+  .navlinks a:hover::after{transform:scaleX(1); transform-origin:left;}
+  .navlinks a:hover{color:var(--accent);}
+  .navlinks .prefix{color:var(--accent-dim);}
+  @media (max-width:640px){ .navlinks{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:100px 0 90px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(600px 300px at 85% -10%, rgba(111,227,196,0.08), transparent 70%);
+    position:relative;
+    overflow:hidden;
+  }
+  .blob{
+    position:absolute; border-radius:50%; filter:blur(60px);
+    pointer-events:none; z-index:0;
+  }
+  .blob-a{
+    width:340px; height:340px; top:-120px; right:-60px;
+    background:radial-gradient(circle, rgba(111,227,196,0.16), transparent 70%);
+    animation:floatA 14s ease-in-out infinite;
+  }
+  .blob-b{
+    width:260px; height:260px; bottom:-100px; left:10%;
+    background:radial-gradient(circle, rgba(242,183,125,0.10), transparent 70%);
+    animation:floatB 18s ease-in-out infinite;
+  }
+  @keyframes floatA{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    50%{ transform:translate(-30px,30px) scale(1.08); }
+  }
+  @keyframes floatB{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    50%{ transform:translate(24px,-20px) scale(1.05); }
+  }
+  .hero .wrap{position:relative; z-index:1;}
+
+  @keyframes heroIn{
+    from{ opacity:0; transform:translateY(20px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .hero .eyebrow{ animation:heroIn .6s ease both; animation-delay:.05s; }
+  .hero .terminal{ animation:heroIn .65s ease both; animation-delay:.15s; }
+  .hero h1{ animation:heroIn .7s ease both; animation-delay:.32s; }
+  .hero p.lead{ animation:heroIn .7s ease both; animation-delay:.46s; }
+  .hero-cta{ animation:heroIn .7s ease both; animation-delay:.58s; }
+  .avatar-wrap{ animation:heroIn .8s ease both; animation-delay:.4s; }
+  .hero-grid{display:grid; grid-template-columns:1fr 260px; gap:56px; align-items:start;}
+  @media (max-width:820px){ .hero-grid{grid-template-columns:1fr;} }
+
+  .avatar-wrap{
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+    order:2;
+  }
+  @media (max-width:820px){ .avatar-wrap{order:-1; align-items:flex-start;} }
+
+  .avatar{
+    width:220px; height:220px; border-radius:50%;
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,0.6);
+  }
+  .avatar::before{
+    content:''; position:absolute; inset:-1px; border-radius:50%;
+    background:conic-gradient(from 180deg, var(--accent), transparent 30%, transparent 70%, var(--accent));
+    z-index:-1; opacity:0.55;
+  }
+  .avatar svg{width:104px; height:104px; color:var(--text-faint);}
+  .avatar-tag{
+    font-family:var(--mono); font-size:11px; color:var(--text-faint);
+    border:1px dashed var(--text-faint); border-radius:20px;
+    padding:6px 14px;
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:13px; color:var(--accent);
+    letter-spacing:0.5px; margin-bottom:22px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:'●'; font-size:8px; color:var(--accent); animation:pulse 2s infinite;}
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+  .terminal{
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:8px;
+    max-width:640px;
+    overflow:hidden;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+    margin-bottom:36px;
+  }
+  .terminal-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:11px 14px;
+    background:var(--bg-card);
+    border-bottom:1px solid var(--line);
+  }
+  .terminal-bar span{width:11px; height:11px; border-radius:50%; display:inline-block;}
+  .terminal-bar span:nth-child(1){background:#FF5F57;}
+  .terminal-bar span:nth-child(2){background:#FEBC2E;}
+  .terminal-bar span:nth-child(3){background:#28C840;}
+  .terminal-bar .path{margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--text-faint);}
+  .terminal-body{padding:22px 24px; font-family:var(--mono); font-size:14px; color:var(--text-dim); min-height:110px;}
+  .terminal-body .line{margin-bottom:6px;}
+  .terminal-body .prompt{color:var(--accent);}
+  .terminal-body .out-name{color:var(--text); font-size:15px;}
+  #typed-role::after{
+    content:'▌'; color:var(--accent); animation:blink 1s step-end infinite; margin-left:2px;
+  }
+  @keyframes blink{ 50%{opacity:0;} }
+
+  h1{
+    font-family:var(--sans); font-weight:600;
+    font-size:clamp(34px,5vw,54px);
+    line-height:1.1;
+    max-width:820px;
+    letter-spacing:-0.5px;
+  }
+  h1 .accent{color:var(--accent);}
+  .hero p.lead{
+    margin-top:20px; color:var(--text-dim); font-size:17px; max-width:560px;
+  }
+  .hero-cta{margin-top:34px; display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono); font-size:13px;
+    padding:13px 22px; border-radius:var(--radius);
+    border:1px solid var(--line);
+    transition:transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    display:inline-flex; align-items:center; gap:8px;
+    position:relative; overflow:hidden;
+  }
+  .btn .ripple{
+    position:absolute; border-radius:50%; pointer-events:none;
+    background:rgba(255,255,255,0.35);
+    transform:scale(0); opacity:0.6;
+    animation:rippleAnim .6s ease-out forwards;
+  }
+  @keyframes rippleAnim{
+    to{ transform:scale(2.6); opacity:0; }
+  }
+  .btn-primary{background:var(--accent); color:#0F1115; border-color:var(--accent); font-weight:700;}
+  .btn-primary:hover{background:#8CEDD4; transform:translateY(-2px); box-shadow:0 10px 24px -10px rgba(111,227,196,0.5);}
+  .btn-ghost{color:var(--text); }
+  .btn-ghost:hover{border-color:var(--accent); color:var(--accent); transform:translateY(-2px);}
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{padding:86px 0; border-bottom:1px solid var(--line);}
+  .section-head{margin-bottom:48px;}
+  .section-tag{
+    font-family:var(--mono); font-size:12px; color:var(--accent-dim);
+    text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px;
+  }
+  .section-title{font-size:clamp(24px,3vw,32px); font-weight:600;}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:60px; align-items:start;}
+  @media (max-width:760px){ .about-grid{grid-template-columns:1fr;} }
+  .about-text p{color:var(--text-dim); margin-bottom:16px; font-size:15.5px;}
+  .about-text strong{color:var(--text); font-weight:600;}
+
+  .stack-list{list-style:none;}
+  .stack-list li{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 4px; border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:13px;
+    transition:padding-left .25s ease, border-color .25s ease;
+  }
+  .stack-list li:hover{
+    padding-left:12px;
+    border-color:var(--accent-dim);
+  }
+  .stack-list li:hover span:first-child{ color:var(--accent); transition:color .25s ease; }
+  .stack-list li:first-child{padding-top:0;}
+  .stack-list .tag{color:var(--text-faint); font-size:12px;}
+
+  /* ---------- PROJECTS ---------- */
+  .project-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:26px;}
+  @media (max-width:760px){ .project-grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+    transition:border-color .3s, transform .15s ease, box-shadow .3s;
+    transform-style:preserve-3d;
+    will-change:transform;
+  }
+  .card:hover{
+    border-color:var(--accent-dim);
+    box-shadow:0 24px 50px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(111,227,196,0.06);
+  }
+  .card-preview{ overflow:hidden; }
+  .card-preview img{ width:100%; height:100%; object-fit:cover; object-position:top; display:block; transition:transform .5s ease; }
+  .card:hover .card-preview img{ transform:scale(1.06); }
+
+  .card-preview{
+    aspect-ratio:16/10;
+    position:relative;
+    background:
+      linear-gradient(135deg, #1B1F27 0%, #12151B 100%);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .card-preview .grid-lines{
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:24px 24px;
+    opacity:0.35;
+  }
+  .card-preview .ph-label{
+    position:relative; z-index:1;
+    font-family:var(--mono); font-size:12px; color:var(--text-faint);
+    border:1px dashed var(--text-faint);
+    padding:8px 14px; border-radius:4px;
+    background:rgba(15,17,21,0.6);
+  }
+  .card-preview .ph-icon{
+    position:relative; z-index:1;
+    width:46px; height:46px; margin-bottom:10px;
+    color:var(--accent-dim);
+  }
+  .card-preview-inner{display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; z-index:1;}
+
+  .collage{position:relative; width:100%; height:100%; overflow:hidden;}
+  .collage img{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    object-fit:cover; object-position:top;
+  }
+  .collage .img-a{ clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .collage .img-b{ clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .collage svg.divider{
+    position:absolute; inset:0; width:100%; height:100%;
+    z-index:1; pointer-events:none;
+  }
+  .collage img{cursor:pointer;}
+
+  /* ---------- LIGHTBOX ---------- */
+  .lightbox{
+    position:fixed; inset:0; z-index:200;
+    background:rgba(8,9,12,0.92);
+    backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center;
+    padding:48px;
+    opacity:0; transition:opacity .25s ease;
+  }
+  .lightbox.active{display:flex; opacity:1;}
+  .lightbox-frame{
+    position:relative; max-width:min(1100px,92vw); max-height:88vh;
+  }
+  .lightbox-frame img{
+    max-width:100%; max-height:88vh; border-radius:8px;
+    border:1px solid var(--line);
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.7);
+  }
+  .lightbox-caption{
+    margin-top:14px; text-align:center; font-family:var(--mono);
+    font-size:12.5px; color:var(--text-dim);
+  }
+  .lightbox-close{
+    position:absolute; top:-18px; right:-18px;
+    width:38px; height:38px; border-radius:50%;
+    background:var(--accent); color:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:17px; font-weight:700;
+    cursor:pointer; border:none;
+    box-shadow:0 6px 20px -6px rgba(0,0,0,0.6);
+  }
+  @media (max-width:640px){
+    .lightbox-close{top:-14px; right:0;}
+  }
+  .collage .tag-a, .collage .tag-b{
+    position:absolute; z-index:2;
+    font-family:var(--mono); font-size:10.5px; color:var(--bg);
+    background:var(--accent); padding:4px 9px; border-radius:3px;
+    font-weight:700; letter-spacing:0.3px;
+  }
+  .collage .tag-a{ top:10px; left:10px; }
+  .collage .tag-b{ bottom:10px; right:10px; }
+
+  .card-body{padding:22px 22px 24px;}
+  .card-kicker{font-family:var(--mono); font-size:11px; color:var(--accent-dim); margin-bottom:8px; text-transform:uppercase; letter-spacing:1px;}
+  .card-title{font-size:18px; font-weight:600; margin-bottom:8px;}
+  .card-desc{color:var(--text-dim); font-size:14px; margin-bottom:16px;}
+  .card-tags{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .card-tags span{
+    font-family:var(--mono); font-size:11px; color:var(--text-dim);
+    border:1px solid var(--line); padding:4px 9px; border-radius:20px;
+  }
+  .card-link{font-family:var(--mono); font-size:13px; color:var(--accent); display:inline-flex; align-items:center; gap:6px;}
+  .card-link:hover{gap:9px;}
+
+  .swap-note{
+    margin-top:34px; font-family:var(--mono); font-size:12.5px; color:var(--text-faint);
+    border:1px dashed var(--line); border-radius:6px; padding:14px 16px;
+  }
+  .swap-note code{color:var(--amber);}
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  @media (max-width:760px){ .skills-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:480px){ .skills-grid{grid-template-columns:1fr;} }
+  .skill-card{
+    border:1px solid var(--line); border-radius:8px; padding:22px;
+    background:var(--bg-raised);
+    transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+  }
+  .skill-card:hover{
+    transform:translateY(-6px);
+    border-color:var(--accent-dim);
+    box-shadow:0 20px 40px -20px rgba(0,0,0,0.5);
+  }
+  .skill-card .num{font-family:var(--mono); font-size:12px; color:var(--accent-dim); margin-bottom:10px; transition:color .3s;}
+  .skill-card:hover .num{color:var(--accent);}
+  .skill-card h3{font-size:16px; margin-bottom:8px; font-weight:600;}
+  .skill-card p{color:var(--text-dim); font-size:13.5px;}
+
+  /* ---------- CONTACT ---------- */
+  .contact{border-bottom:none;}
+  .contact-box{
+    background:var(--bg-raised); border:1px solid var(--line); border-radius:10px;
+    padding:56px 48px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .contact-box::before{
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(400px 200px at 50% 0%, rgba(111,227,196,0.08), transparent 70%);
+  }
+  .contact-box h2{font-size:clamp(24px,3.4vw,34px); font-weight:600; margin-bottom:14px; position:relative;}
+  .contact-box p{color:var(--text-dim); max-width:460px; margin:0 auto 30px; position:relative;}
+  .contact-links{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; position:relative;}
+
+  footer{padding:32px 0; text-align:center;}
+  footer p{font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+
+  .fade-up{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease;}
+  .fade-up.visible{opacity:1; transform:translateY(0);}
+
+  .project-grid .card:nth-child(1){ transition-delay:0s; }
+  .project-grid .card:nth-child(2){ transition-delay:.1s; }
+  .project-grid .card:nth-child(3){ transition-delay:.2s; }
+  .project-grid .card:nth-child(4){ transition-delay:.3s; }
+
+  .skills-grid .skill-card:nth-child(1){ transition-delay:0s; }
+  .skills-grid .skill-card:nth-child(2){ transition-delay:.1s; }
+  .skills-grid .skill-card:nth-child(3){ transition-delay:.2s; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .fade-up{opacity:1; transform:none; transition:none;}
+    .eyebrow::before{animation:none;}
+    #typed-role::after{animation:none;}
+    .hero .eyebrow, .hero .terminal, .hero h1, .hero p.lead, .hero-cta, .avatar-wrap{
+      animation:none; opacity:1; transform:none;
+    }
+    .blob-a, .blob-b{animation:none;}
+    .card:hover{transform:none;}
+    .card-preview img, .card:hover .card-preview img{transition:none; transform:none;}
+    .skill-card:hover{transform:none;}
+    .btn-primary:hover, .btn-ghost:hover{transform:none;}
+    .btn .ripple{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header>
+  <nav>
+    <div class="logo"><span class="dot"></span>tyron.dev</div>
+    <div class="navlinks">
+      <a href="#about"><span class="prefix">01.</span> About</a>
+      <a href="#projects"><span class="prefix">02.</span> Projects</a>
+      <a href="#skills"><span class="prefix">03.</span> Skills</a>
+      <a href="#contact"><span class="prefix">04.</span> Contact</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">AVAILABLE FOR WORK</div>
+
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span></span><span></span><span></span>
+            <div class="path">~/tyron — zsh</div>
+          </div>
+          <div class="terminal-body">
+            <div class="line"><span class="prompt">$</span> whoami</div>
+            <div class="line out-name">Tyron Jake M. Arimbuyutan</div>
+            <div class="line"><span class="prompt">$</span> role --current</div>
+            <div class="line"><span id="typed-role"></span></div>
+          </div>
+        </div>
+
+        <h1>Building web &amp; mobile apps that feel <span class="accent">fast, clean, and finished.</span></h1>
+        <p class="lead">I'm Tyron — a web and app developer who turns ideas into working products, from first commit to shipped release.</p>
+
+        <div class="hero-cta">
+          <a href="#projects" class="btn btn-primary">View my work →</a>
+          <a href="#contact" class="btn btn-ghost">Get in touch</a>
+        </div>
+      </div>
+
+      <div class="avatar-wrap">
+        <div class="avatar">
+          <img src="profile-photo.png" alt="Tyron Jake M. Arimbuyutan" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+        </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="section-head fade-up">
+      <div class="section-tag">01 / About</div>
+      <div class="section-title">A developer who cares about the details</div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text fade-up">
+        <p>I'm <strong>Tyron Jake M. Arimbuyutan</strong>, a web and app developer focused on building products that are reliable under the hood and simple to use on the surface.</p>
+        <p>My work spans <strong>front-end interfaces</strong>, <strong>back-end systems</strong>, and <strong>mobile applications</strong> — I like owning a feature end to end, from planning the architecture to polishing the last pixel.</p>
+        <p>I'm currently open to freelance projects, collaborations, and full-time opportunities. If you're looking for someone who ships and communicates clearly along the way, let's talk.</p>
+      </div>
+
+      <ul class="stack-list fade-up">
+        <li><span>JavaScript / TypeScript</span><span class="tag">language</span></li>
+        <li><span>React / React Native</span><span class="tag">frontend</span></li>
+        <li><span>Node.js</span><span class="tag">backend</span></li>
+        <li><span>PostgreSQL / MongoDB</span><span class="tag">database</span></li>
+        <li><span>Git / GitHub</span><span class="tag">workflow</span></li>
+        <li><span>Figma → Code</span><span class="tag">design handoff</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="section-head fade-up">
+      <div class="section-tag">02 / Selected Work</div>
+      <div class="section-title">Projects</div>
+    </div>
+
+    <div class="project-grid">
+
+      <div class="card fade-up">
+        <div class="card-preview">
+          <div class="collage">
+            <img class="img-a" src="coach-dashboard.png" alt="EVOLVE coach dashboard showing client stats and recent activity">
+            <img class="img-b" src="client-dashboard.png" alt="EVOLVE client dashboard showing workout streak, sessions, and BMI tracking">
+            <svg class="divider" viewBox="0 0 160 100" preserveAspectRatio="none">
+              <line x1="160" y1="0" x2="0" y2="100" stroke="#6FE3C4" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <span class="tag-a">Coach</span>
+            <span class="tag-b">Client</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-kicker">Web App</div>
+          <div class="card-title">Evolve — Fitness Coaching Platform</div>
+          <p class="card-desc">A two-sided fitness platform: coaches manage clients, assign workout plans, and track progress photos, while clients log workouts, track BMI, and chat with their coach.</p>
+          <div class="card-tags"><span>JavaScript</span><span>Firebase</span><span>Firestore</span><span>Chart.js</span></div>
+          <a href="#" class="card-link" id="evolveViewProject">View project →</a>
+        </div>
+      </div>
+
+      <div class="card fade-up">
+        <div class="card-preview">
+          <img src="evolve-fitness-landing.png" alt="Evolve Fitness landing page hero section with Train headline and Start Now button">
+        </div>
+        <div class="card-body">
+          <div class="card-kicker">Website</div>
+          <div class="card-title">Evolve Fitness — Gym Landing Page</div>
+          <p class="card-desc">A bold, animated landing page for a fitness brand, built to convert visitors into sign-ups with a striking hero section, brand storytelling, and a clear call-to-action.</p>
+          <div class="card-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          <a href="https://evovlefitness.vercel.app/" target="_blank" rel="noopener" class="card-link">View project →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="section-head fade-up">
+      <div class="section-tag">03 / Capabilities</div>
+      <div class="section-title">What I do</div>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card fade-up">
+        <div class="num">01</div>
+        <h3>Web Development</h3>
+        <p>Responsive, accessible interfaces and full-stack applications built with modern frameworks.</p>
+      </div>
+      <div class="skill-card fade-up">
+        <div class="num">02</div>
+        <h3>App Development</h3>
+        <p>Cross-platform mobile apps that feel native, from prototype through app store release.</p>
+      </div>
+      <div class="skill-card fade-up">
+        <div class="num">03</div>
+        <h3>API &amp; Backend</h3>
+        <p>Clean, well-documented APIs and database design built to scale with your product.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="contact-box fade-up">
+      <h2>Let's build something together.</h2>
+      <p>Have a project in mind or an opportunity to discuss? I'd love to hear about it.</p>
+      <div class="contact-links">
+        <a href="mailto:your.email@example.com" class="btn btn-primary">Email me →</a>
+        <a href="#" class="btn btn-ghost">GitHub</a>
+        <a href="#" class="btn btn-ghost">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Tyron Jake M. Arimbuyutan — built with HTML, CSS &amp; a little JS.</p>
+</footer>
+
+<div class="project-modal" id="projectModal">
+  <div class="project-modal-frame">
+    <button class="project-modal-close" id="projectModalClose" aria-label="Close">✕</button>
+    <div class="project-modal-tag">Evolve — Fitness Coaching Platform</div>
+    <h3>View as...</h3>
+    <p>This is a two-sided app. Pick which side you want to open.</p>
+    <div class="project-modal-options">
+      <a href="coach.html" target="_blank" rel="noopener" class="project-modal-option">
+        <span class="pm-icon">🧑‍🏫</span>
+        <span class="pm-label">Coach</span>
+        <span class="pm-sub">Manage clients &amp; plans</span>
+      </a>
+      <a href="client.html" target="_blank" rel="noopener" class="project-modal-option">
+        <span class="pm-icon">🏋️</span>
+        <span class="pm-label">Client</span>
+        <span class="pm-sub">Log workouts &amp; progress</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-frame">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <img id="lightboxImg" src="" alt="">
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+</div>
+
+<script>
+  // Typing effect for role
+  const roles = ["Web Developer", "App Developer", "Full-Stack Engineer"];
+  const el = document.getElementById('typed-role');
+  let ri = 0, ci = 0, deleting = false;
+
+  function tick(){
+    const current = roles[ri];
+    if(!deleting){
+      el.textContent = current.slice(0, ci+1);
+      ci++;
+      if(ci === current.length){ deleting = true; setTimeout(tick, 1400); return; }
+    } else {
+      el.textContent = current.slice(0, ci-1);
+      ci--;
+      if(ci === 0){ deleting = false; ri = (ri+1) % roles.length; }
+    }
+    setTimeout(tick, deleting ? 45 : 85);
+  }
+  tick();
+
+  // Fade-up on scroll
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, {threshold:0.15});
+  document.querySelectorAll('.fade-up').forEach(el=>io.observe(el));
+
+  // Lightbox for collage images (coach / client screenshots)
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxClose = document.getElementById('lightboxClose');
+
+  function openLightbox(src, alt, caption){
+    lightboxImg.src = src;
+    lightboxImg.alt = alt;
+    lightboxCaption.textContent = caption;
+    lightbox.classList.add('active');
+  }
+  function closeLightbox(){
+    lightbox.classList.remove('active');
+  }
+
+  document.querySelectorAll('.collage img').forEach(img=>{
+    img.addEventListener('click', ()=>{
+      const label = img.classList.contains('img-a') ? 'Coach Dashboard' : 'Client Dashboard';
+      openLightbox(img.src, img.alt, label);
+    });
+  });
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e)=>{ if(e.target === lightbox) closeLightbox(); });
+
+  // Coach/Client project chooser modal (Evolve card)
+  const projectModal = document.getElementById('projectModal');
+  const projectModalClose = document.getElementById('projectModalClose');
+  const evolveLink = document.getElementById('evolveViewProject');
+
+  function openProjectModal(){ projectModal.classList.add('active'); }
+  function closeProjectModal(){ projectModal.classList.remove('active'); }
+
+  if(evolveLink){
+    evolveLink.addEventListener('click', (e)=>{
+      e.preventDefault();
+      openProjectModal();
+    });
+  }
+  projectModalClose.addEventListener('click', closeProjectModal);
+  projectModal.addEventListener('click', (e)=>{ if(e.target === projectModal) closeProjectModal(); });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){ closeLightbox(); closeProjectModal(); }
+  });
+
+  // Scroll progress bar
+  const progressBar = document.getElementById('scrollProgress');
+  function updateProgress(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  // 3D tilt on project cards (skipped for touch / reduced-motion users)
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if(!prefersReducedMotion && supportsHover){
+    document.querySelectorAll('.card').forEach(card=>{
+      card.addEventListener('mousemove', (e)=>{
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateX = ((y / rect.height) - 0.5) * -6;
+        const rotateY = ((x / rect.width) - 0.5) * 8;
+        card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', ()=>{
+        card.style.transform = '';
+      });
+    });
+  }
+
+  // Button ripple effect
+  document.querySelectorAll('.btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const rect = btn.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      const size = Math.max(rect.width, rect.height);
+      ripple.className = 'ripple';
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+      ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+      btn.appendChild(ripple);
+      setTimeout(()=> ripple.remove(), 600);
+    });
+  });
+</script>
+
+</body>
+</html>
